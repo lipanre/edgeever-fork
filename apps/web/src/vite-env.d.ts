@@ -87,6 +87,7 @@ interface EdgeEverDesktopBridge {
   }): Promise<{ url: string } | { fallback: true }>;
   publicNetworkFetch(requestId: string, input: import("@edgeever/shared").PluginPublicFetchRequest): Promise<import("@edgeever/shared").PluginPublicFetchResponse>;
   cancelPublicNetworkFetch(requestId: string): Promise<void>;
+  resolveVideoShortUrl?(url: string): Promise<{ resolvedUrl: string } | null>;
   openAiProviderStream(requestId: string, input: {
     url: string;
     method?: string;
@@ -189,7 +190,7 @@ interface EdgeEverDesktopBridge {
   onHeadingShortcut?(callback: (level: number) => void): () => void;
   onHibernatePrepare?(callback: () => void | Promise<void>): () => void;
   syncScheduledTasks(tasks: import("@edgeever/shared").ScheduledTask[]): Promise<{ scheduled: number }>;
-  showTodoReminder?(payload: { title: string; body: string; memoId?: string | null }): Promise<{ shown: boolean }>;
+  showNotification?(payload: { title: string; body: string; memoId?: string | null }): Promise<{ shown: boolean }>;
   onScheduledTask(callback: (payload: {
     task: import("@edgeever/shared").ScheduledTask;
     scheduledFor: string;

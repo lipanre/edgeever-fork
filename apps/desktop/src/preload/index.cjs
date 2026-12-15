@@ -74,6 +74,7 @@ contextBridge.exposeInMainWorld("edgeeverDesktop", Object.freeze({
   uploadImgBedImage: (input) => ipcRenderer.invoke("desktop:imgbed-upload", input),
   publicNetworkFetch: (requestId, input) => ipcRenderer.invoke("desktop:public-network-fetch", requestId, input),
   cancelPublicNetworkFetch: async (requestId) => { ipcRenderer.send("desktop:cancel-public-network-fetch", requestId); },
+  resolveVideoShortUrl: (url) => ipcRenderer.invoke("desktop:resolve-video-short-url", url),
   openAiProviderStream: (requestId, input) => ipcRenderer.invoke("desktop:ai-direct-open", requestId, input),
   cancelAiProviderStream: (requestId) => { ipcRenderer.send("desktop:ai-direct-cancel", requestId); },
   onAiProviderStreamChunk: (callback) => {
@@ -191,7 +192,7 @@ contextBridge.exposeInMainWorld("edgeeverDesktop", Object.freeze({
     return () => ipcRenderer.removeListener("desktop:hibernate-prepare", listener);
   },
   syncScheduledTasks: (tasks) => ipcRenderer.invoke("desktop:sync-scheduled-tasks", tasks),
-  showTodoReminder: (payload) => ipcRenderer.invoke("desktop:show-todo-reminder", payload),
+  showNotification: (payload) => ipcRenderer.invoke("desktop:show-notification", payload),
   onScheduledTask: (callback) => {
     const listener = (_event, payload) => callback(payload);
     ipcRenderer.on("desktop:scheduled-task", listener);

@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
+import { readGlobalsCss } from "../styles/read-globals-css.mjs";
 
 const source = readFileSync(new URL("./NotebookPane.tsx", import.meta.url), "utf8");
 
@@ -10,10 +11,12 @@ test("keeps proactive AI out of primary navigation", () => {
   expect(primaryNav).toContain('t("demo.resetButton")');
   expect(primaryNav).not.toContain('label={t("companion.navTitle")}');
   expect(primaryNav).not.toContain("onClick={onOpenCompanion}");
+  expect(primaryNav).not.toContain('label={t("todoReminders.navTitle")}');
+  expect(primaryNav).toContain("pluginSnapshot.sidebarItems.map");
 });
 
 test("keeps the desktop create-note control compact with one neutral outline", () => {
-  const css = readFileSync(new URL("../styles/globals.css", import.meta.url), "utf8");
+  const css = readGlobalsCss();
 
   expect(source).toContain('rounded-xl border border-slate-200/90');
   expect(source).toContain('className="group flex h-10 max-w-[calc(100%-2.25rem)]');
@@ -98,7 +101,7 @@ describe("NotebookPane sidebar collapse", () => {
 
   test("wires the desktop workspace grid to a collapsed notebook column", () => {
     const workspace = readFileSync(new URL("./WorkspaceApp.tsx", import.meta.url), "utf8");
-    const css = readFileSync(new URL("../styles/globals.css", import.meta.url), "utf8");
+    const css = readGlobalsCss();
 
     expect(workspace).toContain("desktopNotebookSidebarCollapsed");
     expect(workspace).toContain("edgeever-workspace-grid--sidebar-collapsed");
@@ -210,5 +213,18 @@ describe("SidebarTrashShortcut", () => {
     expect(trashShortcut).toBeDefined();
     expect(trashShortcut).toContain('t("notebookPane.emptyTrash")');
     expect(trashShortcut).not.toContain("{!active && (");
+  });
+});
+
+describe("Shared-with-me sidebar visibility", () => {
+  test("hides the shared-with-me sidebar entry unless active shares exist or the shared view is open", () => {
+    const workspace = readFileSync(new URL("./WorkspaceApp.tsx", import.meta.url), "utf8");
+
+    expect(workspace).toContain('queryKey: ["shared-with-me-summary", user?.id]');
+    expect(workspace).toContain("api.getSharedWithMeSummary()");
+    expect(workspace).toContain("error instanceof ApiRequestError && error.status === 404");
+    expect(workspace).toContain("Boolean(sharedWithMeSummaryQuery.data?.hasShared) || memoView === \"shared\"");
+    expect(workspace).toContain("showSharedWithMe={showSharedWithMeEntry}");
+    expect(workspace).toContain('queryClient.invalidateQueries({ queryKey: ["shared-with-me-summary"] })');
   });
 });
